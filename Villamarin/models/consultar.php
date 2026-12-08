@@ -43,10 +43,10 @@ $consulta = mysqli_query($cn, "SELECT p.ci, p.nombres, a.titulo, a.dia, a.valor
     </table>
     <?php } ?>
 
-    <form method="get" action="busqueda.html">
+    <form method="get" action="busqueda.php">
         <button type="submit">Nueva búsqueda</button>
     </form>
-    <form method="get" action="../index.html">
+    <form method="get" action="../index.php">
         <button type="submit">Regresar al inicio</button>
     </form>
 </body>

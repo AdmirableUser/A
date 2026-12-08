@@ -12,7 +12,7 @@
         <p><button type="submit">Consultar</button></p>
     </form>
 
-    <form method="get" action="../index.html">
+    <form method="get" action="../index.php">
         <button type="submit">Regresar al inicio</button>
     </form>
 

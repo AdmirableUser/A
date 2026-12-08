@@ -34,7 +34,7 @@ $listaActividades = mysqli_query($cn, "SELECT * FROM actividades ORDER BY dia");
         <p><button type="submit">Registrar</button></p>
     </form>
 
-    <form method="get" action="../index.html">
+    <form method="get" action="../index.php">
         <button type="submit">Regresar al inicio</button>
     </form>
 

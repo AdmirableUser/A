@@ -31,7 +31,7 @@ if (isset($_POST['ci']) && isset($_POST['actividad'])) {
     <form method="get" action="formulario.php">
         <button type="submit">Registrar otra</button>
     </form>
-    <form method="get" action="../index.html">
+    <form method="get" action="../index.php">
         <button type="submit">Regresar al inicio</button>
     </form>
 </body>

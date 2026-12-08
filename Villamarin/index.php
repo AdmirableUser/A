@@ -15,7 +15,7 @@
                 </form>
             </td>
             <td>
-                <form method="get" action="models/busqueda.html">
+                <form method="get" action="models/busqueda.php">
                     <button type="submit">Búsqueda</button>
                 </form>
             </td>
