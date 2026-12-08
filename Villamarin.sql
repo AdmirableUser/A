@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS bddvillamarin;
-USE bddvillamarin;
+CREATE DATABASE IF NOT EXISTS Villamarin;
+USE Villamarin;
 
 CREATE TABLE profesores (
   cod_profesor INT AUTO_INCREMENT PRIMARY KEY,

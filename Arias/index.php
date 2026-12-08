@@ -3,8 +3,8 @@ include "conexion.php";
 $mensaje = "";
 
 if (isset($_POST['ingresar'])) {
-    $usuario = mysqli_real_escape_string($conexion, $_POST['usuario']);
-    $clave = mysqli_real_escape_string($conexion, $_POST['clave']);
+    $usuario = $_POST['usuario'];
+    $clave = $_POST['clave'];
     $resultado = mysqli_query($conexion, "SELECT * FROM docentes WHERE usuario = '$usuario' AND clave = '$clave'");
     $docente = mysqli_fetch_assoc($resultado);
     if ($docente) {

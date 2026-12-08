@@ -1,9 +1,25 @@
 <?php
 include "conectar.php";
-$codProf = isset($_GET['prof']) ? intval($_GET['prof']) : 0;
-$codMat = isset($_GET['materia']) ? intval($_GET['materia']) : 0;
-$profe = validarProfesor($cn, $codProf);
-$materia = validarMateria($cn, $codMat, $codProf);
+$codProf = 0;
+if (isset($_GET['prof'])) {
+    $codProf = $_GET['prof'];
+}
+$codMat = 0;
+if (isset($_GET['materia'])) {
+    $codMat = $_GET['materia'];
+}
+$consultaProfe = mysqli_query($cn, "SELECT * FROM profesores WHERE cod_profesor = $codProf");
+$profe = mysqli_fetch_assoc($consultaProfe);
+if (!$profe) {
+    header("Location: index.php");
+    exit;
+}
+$consultaMateria = mysqli_query($cn, "SELECT * FROM materias WHERE cod_materia = $codMat AND cod_profesor = $codProf");
+$materia = mysqli_fetch_assoc($consultaMateria);
+if (!$materia) {
+    header("Location: materias.php?prof=$codProf");
+    exit;
+}
 $listaAlumnos = mysqli_query($cn, "SELECT * FROM alumnos WHERE cod_materia = $codMat ORDER BY nombres");
 ?>
 <!DOCTYPE html>
@@ -16,7 +32,10 @@ $listaAlumnos = mysqli_query($cn, "SELECT * FROM alumnos WHERE cod_materia = $co
     <h1>Listado de notas</h1>
     <p>Profesor: <?php echo $profe['nombres']; ?></p>
     <p>Materia: <?php echo $materia['titulo']; ?></p>
-    <p><a href="materias.php?prof=<?php echo $codProf; ?>">Regresar a materias</a></p>
+    <form method="get" action="materias.php">
+        <input type="hidden" name="prof" value="<?php echo $codProf; ?>">
+        <button type="submit">Regresar a materias</button>
+    </form>
 
     <table border="1">
         <tr>
@@ -39,7 +58,17 @@ $listaAlumnos = mysqli_query($cn, "SELECT * FROM alumnos WHERE cod_materia = $co
             <td><?php echo $alu['nota1']; ?></td>
             <td><?php echo $alu['nota2']; ?></td>
             <td><?php echo number_format($promedio, 2); ?></td>
-            <td><?php echo calcularSituacion($promedio); ?></td>
+            <td>
+                <?php
+                if ($promedio >= 14) {
+                    echo "APROBADO";
+                } elseif ($promedio >= 11) {
+                    echo "SUPLETORIO";
+                } else {
+                    echo "REPROBADO";
+                }
+                ?>
+            </td>
             <?php } ?>
         </tr>
         <?php } ?>

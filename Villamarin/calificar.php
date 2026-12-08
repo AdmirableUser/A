@@ -1,17 +1,31 @@
 <?php
 include "conectar.php";
-$codProf = isset($_GET['prof']) ? intval($_GET['prof']) : 0;
-$codMat = isset($_GET['materia']) ? intval($_GET['materia']) : 0;
-$profe = validarProfesor($cn, $codProf);
-$materia = validarMateria($cn, $codMat, $codProf);
+$codProf = 0;
+if (isset($_GET['prof'])) {
+    $codProf = $_GET['prof'];
+}
+$codMat = 0;
+if (isset($_GET['materia'])) {
+    $codMat = $_GET['materia'];
+}
+$consultaProfe = mysqli_query($cn, "SELECT * FROM profesores WHERE cod_profesor = $codProf");
+$profe = mysqli_fetch_assoc($consultaProfe);
+if (!$profe) {
+    header("Location: index.php");
+    exit;
+}
+$consultaMateria = mysqli_query($cn, "SELECT * FROM materias WHERE cod_materia = $codMat AND cod_profesor = $codProf");
+$materia = mysqli_fetch_assoc($consultaMateria);
+if (!$materia) {
+    header("Location: materias.php?prof=$codProf");
+    exit;
+}
 $aviso = "";
 
 if (isset($_POST['registrar'])) {
     $fallidos = 0;
     foreach ($_POST['nota1'] as $codAlu => $n1) {
-        $codAlu = intval($codAlu);
-        $n1 = floatval($n1);
-        $n2 = floatval($_POST['nota2'][$codAlu]);
+        $n2 = $_POST['nota2'][$codAlu];
         if ($n1 < 1 || $n1 > 10 || $n2 < 1 || $n2 > 10) {
             $fallidos++;
         } else {
@@ -37,7 +51,10 @@ $listaAlumnos = mysqli_query($cn, "SELECT * FROM alumnos WHERE cod_materia = $co
     <h1>Ingreso de notas</h1>
     <p>Profesor: <?php echo $profe['nombres']; ?></p>
     <p>Materia: <?php echo $materia['titulo']; ?></p>
-    <p><a href="materias.php?prof=<?php echo $codProf; ?>">Regresar a materias</a></p>
+    <form method="get" action="materias.php">
+        <input type="hidden" name="prof" value="<?php echo $codProf; ?>">
+        <button type="submit">Regresar a materias</button>
+    </form>
 
     <form method="post" action="calificar.php?prof=<?php echo $codProf; ?>&materia=<?php echo $codMat; ?>" onsubmit="return comprobarNotas()">
         <table border="1">

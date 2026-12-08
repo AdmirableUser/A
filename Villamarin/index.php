@@ -3,8 +3,8 @@ include "conectar.php";
 $aviso = "";
 
 if (isset($_POST['entrar'])) {
-    $login = mysqli_real_escape_string($cn, $_POST['login']);
-    $password = mysqli_real_escape_string($cn, $_POST['password']);
+    $login = $_POST['login'];
+    $password = $_POST['password'];
     $consulta = mysqli_query($cn, "SELECT * FROM profesores WHERE login = '$login' AND password = '$password'");
     $profe = mysqli_fetch_assoc($consulta);
     if ($profe) {

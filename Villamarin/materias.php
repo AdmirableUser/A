@@ -1,7 +1,15 @@
 <?php
 include "conectar.php";
-$codProf = isset($_GET['prof']) ? intval($_GET['prof']) : 0;
-$profe = validarProfesor($cn, $codProf);
+$codProf = 0;
+if (isset($_GET['prof'])) {
+    $codProf = $_GET['prof'];
+}
+$consultaProfe = mysqli_query($cn, "SELECT * FROM profesores WHERE cod_profesor = $codProf");
+$profe = mysqli_fetch_assoc($consultaProfe);
+if (!$profe) {
+    header("Location: index.php");
+    exit;
+}
 $listaMaterias = mysqli_query($cn, "SELECT * FROM materias WHERE cod_profesor = $codProf");
 ?>
 <!DOCTYPE html>
@@ -12,7 +20,9 @@ $listaMaterias = mysqli_query($cn, "SELECT * FROM materias WHERE cod_profesor = 
 </head>
 <body>
     <h1>Profesor: <?php echo $profe['nombres']; ?></h1>
-    <p><a href="index.php">Salir</a></p>
+    <form method="get" action="index.php">
+        <button type="submit">Salir</button>
+    </form>
 
     <h2>Materias asignadas</h2>
     <table border="1">
@@ -24,14 +34,24 @@ $listaMaterias = mysqli_query($cn, "SELECT * FROM materias WHERE cod_profesor = 
         <tr>
             <td><?php echo $mat['titulo']; ?></td>
             <td>
-                <a href="calificar.php?prof=<?php echo $codProf; ?>&materia=<?php echo $mat['cod_materia']; ?>">Calificar</a>
-                |
-                <a href="listado.php?prof=<?php echo $codProf; ?>&materia=<?php echo $mat['cod_materia']; ?>">Listado de notas</a>
+                <form method="get" action="calificar.php">
+                    <input type="hidden" name="prof" value="<?php echo $codProf; ?>">
+                    <input type="hidden" name="materia" value="<?php echo $mat['cod_materia']; ?>">
+                    <button type="submit">Calificar</button>
+                </form>
+                <form method="get" action="listado.php">
+                    <input type="hidden" name="prof" value="<?php echo $codProf; ?>">
+                    <input type="hidden" name="materia" value="<?php echo $mat['cod_materia']; ?>">
+                    <button type="submit">Listado de notas</button>
+                </form>
             </td>
         </tr>
         <?php } ?>
     </table>
 
-    <p><a href="estadistica.php?prof=<?php echo $codProf; ?>">Ver estadística por materia</a></p>
+    <form method="get" action="estadistica.php">
+        <input type="hidden" name="prof" value="<?php echo $codProf; ?>">
+        <button type="submit">Ver estadística por materia</button>
+    </form>
 </body>
 </html>

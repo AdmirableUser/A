@@ -1,7 +1,15 @@
 <?php
 include "conectar.php";
-$codProf = isset($_GET['prof']) ? intval($_GET['prof']) : 0;
-$profe = validarProfesor($cn, $codProf);
+$codProf = 0;
+if (isset($_GET['prof'])) {
+    $codProf = $_GET['prof'];
+}
+$consultaProfe = mysqli_query($cn, "SELECT * FROM profesores WHERE cod_profesor = $codProf");
+$profe = mysqli_fetch_assoc($consultaProfe);
+if (!$profe) {
+    header("Location: index.php");
+    exit;
+}
 $listaMaterias = mysqli_query($cn, "SELECT * FROM materias WHERE cod_profesor = $codProf");
 ?>
 <!DOCTYPE html>
@@ -13,7 +21,10 @@ $listaMaterias = mysqli_query($cn, "SELECT * FROM materias WHERE cod_profesor = 
 <body>
     <h1>Estadística por materia</h1>
     <p>Profesor: <?php echo $profe['nombres']; ?></p>
-    <p><a href="materias.php?prof=<?php echo $codProf; ?>">Regresar a materias</a></p>
+    <form method="get" action="materias.php">
+        <input type="hidden" name="prof" value="<?php echo $codProf; ?>">
+        <button type="submit">Regresar a materias</button>
+    </form>
 
     <table border="1">
         <tr>
@@ -29,10 +40,10 @@ $listaMaterias = mysqli_query($cn, "SELECT * FROM materias WHERE cod_profesor = 
             $totalReprob = 0;
             $listaAlumnos = mysqli_query($cn, "SELECT * FROM alumnos WHERE cod_materia = " . $mat['cod_materia'] . " AND nota1 IS NOT NULL AND nota2 IS NOT NULL");
             while ($alu = mysqli_fetch_assoc($listaAlumnos)) {
-                $situacion = calcularSituacion($alu['nota1'] + $alu['nota2']);
-                if ($situacion == "APROBADO") {
+                $promedio = $alu['nota1'] + $alu['nota2'];
+                if ($promedio >= 14) {
                     $totalAprob++;
-                } elseif ($situacion == "SUPLETORIO") {
+                } elseif ($promedio >= 11) {
                     $totalSupl++;
                 } else {
                     $totalReprob++;

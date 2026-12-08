@@ -1,7 +1,15 @@
 <?php
 include "conexion.php";
-$idDocente = isset($_GET['docente']) ? intval($_GET['docente']) : 0;
-$docente = buscarDocente($conexion, $idDocente);
+$idDocente = 0;
+if (isset($_GET['docente'])) {
+    $idDocente = $_GET['docente'];
+}
+$resultadoDocente = mysqli_query($conexion, "SELECT * FROM docentes WHERE id = $idDocente");
+$docente = mysqli_fetch_assoc($resultadoDocente);
+if (!$docente) {
+    header("Location: index.php");
+    exit;
+}
 $cursos = mysqli_query($conexion, "SELECT * FROM cursos WHERE docente_id = $idDocente");
 ?>
 <!DOCTYPE html>
@@ -13,7 +21,10 @@ $cursos = mysqli_query($conexion, "SELECT * FROM cursos WHERE docente_id = $idDo
 <body>
     <h1>Resumen estadístico por curso</h1>
     <p>Docente: <?php echo $docente['nombre']; ?></p>
-    <p><a href="cursos.php?docente=<?php echo $idDocente; ?>">Volver a mis cursos</a></p>
+    <form method="get" action="cursos.php">
+        <input type="hidden" name="docente" value="<?php echo $idDocente; ?>">
+        <button type="submit">Volver a mis cursos</button>
+    </form>
 
     <table border="1">
         <tr>
@@ -29,10 +40,10 @@ $cursos = mysqli_query($conexion, "SELECT * FROM cursos WHERE docente_id = $idDo
             $reprobados = 0;
             $estudiantes = mysqli_query($conexion, "SELECT * FROM estudiantes WHERE curso_id = " . $curso['id'] . " AND parcial1 IS NOT NULL AND parcial2 IS NOT NULL");
             while ($estudiante = mysqli_fetch_assoc($estudiantes)) {
-                $estado = obtenerEstado($estudiante['parcial1'] + $estudiante['parcial2']);
-                if ($estado == "APROBADO") {
+                $notaFinal = $estudiante['parcial1'] + $estudiante['parcial2'];
+                if ($notaFinal >= 14) {
                     $aprobados++;
-                } elseif ($estado == "SUPLETORIO") {
+                } elseif ($notaFinal >= 11) {
                     $supletorio++;
                 } else {
                     $reprobados++;

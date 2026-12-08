@@ -1,7 +1,15 @@
 <?php
 include "conexion.php";
-$idDocente = isset($_GET['docente']) ? intval($_GET['docente']) : 0;
-$docente = buscarDocente($conexion, $idDocente);
+$idDocente = 0;
+if (isset($_GET['docente'])) {
+    $idDocente = $_GET['docente'];
+}
+$resultadoDocente = mysqli_query($conexion, "SELECT * FROM docentes WHERE id = $idDocente");
+$docente = mysqli_fetch_assoc($resultadoDocente);
+if (!$docente) {
+    header("Location: index.php");
+    exit;
+}
 $cursos = mysqli_query($conexion, "SELECT * FROM cursos WHERE docente_id = $idDocente");
 ?>
 <!DOCTYPE html>
@@ -12,7 +20,9 @@ $cursos = mysqli_query($conexion, "SELECT * FROM cursos WHERE docente_id = $idDo
 </head>
 <body>
     <h1>Bienvenido, <?php echo $docente['nombre']; ?></h1>
-    <p><a href="index.php">Cerrar sesión</a></p>
+    <form method="get" action="index.php">
+        <button type="submit">Cerrar sesión</button>
+    </form>
 
     <h2>Mis cursos</h2>
     <table border="1">
@@ -24,14 +34,24 @@ $cursos = mysqli_query($conexion, "SELECT * FROM cursos WHERE docente_id = $idDo
         <tr>
             <td><?php echo $curso['nombre']; ?></td>
             <td>
-                <a href="notas.php?docente=<?php echo $idDocente; ?>&curso=<?php echo $curso['id']; ?>">Registrar notas</a>
-                |
-                <a href="reporte.php?docente=<?php echo $idDocente; ?>&curso=<?php echo $curso['id']; ?>">Ver reporte</a>
+                <form method="get" action="notas.php">
+                    <input type="hidden" name="docente" value="<?php echo $idDocente; ?>">
+                    <input type="hidden" name="curso" value="<?php echo $curso['id']; ?>">
+                    <button type="submit">Registrar notas</button>
+                </form>
+                <form method="get" action="reporte.php">
+                    <input type="hidden" name="docente" value="<?php echo $idDocente; ?>">
+                    <input type="hidden" name="curso" value="<?php echo $curso['id']; ?>">
+                    <button type="submit">Ver reporte</button>
+                </form>
             </td>
         </tr>
         <?php } ?>
     </table>
 
-    <p><a href="resumen.php?docente=<?php echo $idDocente; ?>">Ver resumen por curso</a></p>
+    <form method="get" action="resumen.php">
+        <input type="hidden" name="docente" value="<?php echo $idDocente; ?>">
+        <button type="submit">Ver resumen por curso</button>
+    </form>
 </body>
 </html>

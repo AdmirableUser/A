@@ -1,17 +1,31 @@
 <?php
 include "conexion.php";
-$idDocente = isset($_GET['docente']) ? intval($_GET['docente']) : 0;
-$idCurso = isset($_GET['curso']) ? intval($_GET['curso']) : 0;
-$docente = buscarDocente($conexion, $idDocente);
-$curso = buscarCurso($conexion, $idCurso, $idDocente);
+$idDocente = 0;
+if (isset($_GET['docente'])) {
+    $idDocente = $_GET['docente'];
+}
+$idCurso = 0;
+if (isset($_GET['curso'])) {
+    $idCurso = $_GET['curso'];
+}
+$resultadoDocente = mysqli_query($conexion, "SELECT * FROM docentes WHERE id = $idDocente");
+$docente = mysqli_fetch_assoc($resultadoDocente);
+if (!$docente) {
+    header("Location: index.php");
+    exit;
+}
+$resultadoCurso = mysqli_query($conexion, "SELECT * FROM cursos WHERE id = $idCurso AND docente_id = $idDocente");
+$curso = mysqli_fetch_assoc($resultadoCurso);
+if (!$curso) {
+    header("Location: cursos.php?docente=$idDocente");
+    exit;
+}
 $mensaje = "";
 
 if (isset($_POST['guardar'])) {
     $errores = 0;
     foreach ($_POST['parcial1'] as $idEstudiante => $nota1) {
-        $idEstudiante = intval($idEstudiante);
-        $nota1 = floatval($nota1);
-        $nota2 = floatval($_POST['parcial2'][$idEstudiante]);
+        $nota2 = $_POST['parcial2'][$idEstudiante];
         if ($nota1 < 1 || $nota1 > 10 || $nota2 < 1 || $nota2 > 10) {
             $errores++;
         } else {
@@ -37,7 +51,10 @@ $estudiantes = mysqli_query($conexion, "SELECT * FROM estudiantes WHERE curso_id
     <h1>Registrar calificaciones</h1>
     <p>Docente: <?php echo $docente['nombre']; ?></p>
     <p>Curso: <?php echo $curso['nombre']; ?></p>
-    <p><a href="cursos.php?docente=<?php echo $idDocente; ?>">Volver a mis cursos</a></p>
+    <form method="get" action="cursos.php">
+        <input type="hidden" name="docente" value="<?php echo $idDocente; ?>">
+        <button type="submit">Volver a mis cursos</button>
+    </form>
 
     <form method="post" action="notas.php?docente=<?php echo $idDocente; ?>&curso=<?php echo $idCurso; ?>" onsubmit="return validarNotas()">
         <table border="1">
