@@ -1,45 +1,35 @@
 CREATE DATABASE IF NOT EXISTS Arias;
 USE Arias;
 
-CREATE TABLE docentes (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(60) NOT NULL,
-  usuario VARCHAR(30) NOT NULL UNIQUE,
-  clave VARCHAR(30) NOT NULL
-);
-
-CREATE TABLE cursos (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(60) NOT NULL,
-  docente_id INT NOT NULL,
-  FOREIGN KEY (docente_id) REFERENCES docentes(id)
-);
-
 CREATE TABLE estudiantes (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(60) NOT NULL,
-  curso_id INT NOT NULL,
-  parcial1 DECIMAL(4,2) NULL,
-  parcial2 DECIMAL(4,2) NULL,
-  FOREIGN KEY (curso_id) REFERENCES cursos(id)
+  cedula VARCHAR(10) PRIMARY KEY,
+  nombre VARCHAR(60) NOT NULL
 );
 
-INSERT INTO docentes (nombre, usuario, clave) VALUES
-('Carlos Mendez', 'cmendez', '1234'),
-('Lucia Torres', 'ltorres', '1234');
+CREATE TABLE eventos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL,
+  fecha DATE NOT NULL,
+  costo DECIMAL(8,2) NOT NULL
+);
 
-INSERT INTO cursos (nombre, docente_id) VALUES
-('Programacion I', 1),
-('Base de Datos', 1),
-('Redes', 2);
+CREATE TABLE inscripciones (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cedula VARCHAR(10) NOT NULL,
+  evento_id INT NOT NULL,
+  UNIQUE (cedula, evento_id),
+  FOREIGN KEY (cedula) REFERENCES estudiantes(cedula),
+  FOREIGN KEY (evento_id) REFERENCES eventos(id)
+);
 
-INSERT INTO estudiantes (nombre, curso_id) VALUES
-('Ana Lopez', 1),
-('Bruno Diaz', 1),
-('Camila Vera', 1),
-('Diego Mora', 1),
-('Elena Paz', 2),
-('Fabian Rios', 2),
-('Gabriela Cruz', 2),
-('Hector Luna', 3),
-('Ines Soto', 3);
+INSERT INTO estudiantes (cedula, nombre) VALUES
+('1801', 'Andres Paredes'),
+('1802', 'Valeria Cedeno'),
+('1803', 'Mateo Guzman'),
+('1804', 'Daniela Ruiz');
+
+INSERT INTO eventos (nombre, fecha, costo) VALUES
+('Congreso de Inteligencia Artificial', '2027-01-15', 25.00),
+('Taller de Desarrollo Web', '2027-01-22', 10.00),
+('Seminario de Ciberseguridad', '2027-02-05', 15.50),
+('Congreso de Robotica', '2027-02-19', 30.00);

@@ -1,45 +1,35 @@
 CREATE DATABASE IF NOT EXISTS Villamarin;
 USE Villamarin;
 
-CREATE TABLE profesores (
-  cod_profesor INT AUTO_INCREMENT PRIMARY KEY,
-  nombres VARCHAR(60) NOT NULL,
-  login VARCHAR(30) NOT NULL UNIQUE,
-  password VARCHAR(30) NOT NULL
+CREATE TABLE participantes (
+  ci VARCHAR(10) PRIMARY KEY,
+  nombres VARCHAR(60) NOT NULL
 );
 
-CREATE TABLE materias (
-  cod_materia INT AUTO_INCREMENT PRIMARY KEY,
-  titulo VARCHAR(60) NOT NULL,
-  cod_profesor INT NOT NULL,
-  FOREIGN KEY (cod_profesor) REFERENCES profesores(cod_profesor)
+CREATE TABLE actividades (
+  cod_actividad INT AUTO_INCREMENT PRIMARY KEY,
+  titulo VARCHAR(80) NOT NULL,
+  dia DATE NOT NULL,
+  valor DECIMAL(8,2) NOT NULL
 );
 
-CREATE TABLE alumnos (
-  cod_alumno INT AUTO_INCREMENT PRIMARY KEY,
-  nombres VARCHAR(60) NOT NULL,
-  cod_materia INT NOT NULL,
-  nota1 DECIMAL(4,2) NULL,
-  nota2 DECIMAL(4,2) NULL,
-  FOREIGN KEY (cod_materia) REFERENCES materias(cod_materia)
+CREATE TABLE registros (
+  cod_registro INT AUTO_INCREMENT PRIMARY KEY,
+  ci VARCHAR(10) NOT NULL,
+  cod_actividad INT NOT NULL,
+  UNIQUE (ci, cod_actividad),
+  FOREIGN KEY (ci) REFERENCES participantes(ci),
+  FOREIGN KEY (cod_actividad) REFERENCES actividades(cod_actividad)
 );
 
-INSERT INTO profesores (nombres, login, password) VALUES
-('Marco Salazar', 'msalazar', 'abcd'),
-('Paola Andrade', 'pandrade', 'abcd');
+INSERT INTO participantes (ci, nombres) VALUES
+('1801', 'Sofia Montalvo'),
+('1802', 'Ricardo Espinoza'),
+('1803', 'Lorena Bravo'),
+('1804', 'Kevin Alvarado'),
+('1805', 'Paula Jaramillo');
 
-INSERT INTO materias (titulo, cod_profesor) VALUES
-('Matematicas', 1),
-('Fisica', 1),
-('Contabilidad', 2);
-
-INSERT INTO alumnos (nombres, cod_materia) VALUES
-('Jose Guerrero', 1),
-('Karla Ponce', 1),
-('Luis Benitez', 1),
-('Maria Zambrano', 1),
-('Nicolas Ortiz', 2),
-('Olga Castro', 2),
-('Pedro Vargas', 2),
-('Rosa Medina', 3),
-('Santiago Leon', 3);
+INSERT INTO actividades (titulo, dia, valor) VALUES
+('Congreso de Computacion en la Nube', '2027-03-10', 40.00),
+('Taller de Python para Datos', '2027-03-17', 12.00),
+('Seminario de Blockchain', '2027-04-02', 18.75);
